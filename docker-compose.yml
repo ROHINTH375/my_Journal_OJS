@@ -1,0 +1,55 @@
+# File: docker-compose.yml
+# Based on https://github.com/pkp/containers (PKP's official OJS Docker tooling)
+
+services:
+  db:
+    image: ${DB_VERSION:-mariadb:11.8}
+    env_file:
+      - .env
+    container_name: "pkp_db_${COMPOSE_PROJECT_NAME:-demo}"
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-changeMePlease}"
+      MYSQL_DATABASE: "${MYSQL_DATABASE:-pkp}"
+      MYSQL_USER: "${MYSQL_USER:-pkp}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:-changeMePlease}"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - inside
+    restart: unless-stopped
+
+  app:
+    image: ${IMAGE_SOURCE:-pkpofficial}/${PKP_TOOL:-ojs}:${PKP_VERSION:-lts}
+    env_file:
+      - .env
+    container_name: "pkp_app_${COMPOSE_PROJECT_NAME:-demo}"
+    hostname: "${COMPOSE_PROJECT_NAME:-demo}"
+    ports:
+      - ${HTTP_PORT:-8080}:80
+      - ${HTTPS_PORT:-8443}:443
+    volumes:
+      # Keep host and container clock in sync:
+      - /etc/localtime:/etc/localtime
+      # Named volumes (not host bind-mounts) for the database and uploaded
+      # files: on Docker Desktop for Windows, bind-mounted directories can
+      # report incorrect writability/ownership to PHP and MariaDB, which
+      # breaks the OJS installer and can corrupt the DB. Named volumes live
+      # in Docker's own Linux filesystem and avoid that entirely.
+      - private_files:/var/www/files
+      - public_files:/var/www/html/public
+      - ./volumes/config/pkp.config.inc.php:/var/www/html/config.inc.php
+      - ./volumes/config/php.custom.ini:/usr/local/etc/php/conf.d/custom.ini
+    networks:
+      - inside
+    depends_on:
+      - db
+    restart: unless-stopped
+
+networks:
+  inside:
+    external: false
+
+volumes:
+  db_data:
+  private_files:
+  public_files:

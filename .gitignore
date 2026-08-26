@@ -1,0 +1,7 @@
+.env
+volumes/config/pkp.config.inc.php
+volumes/db/
+volumes/private/
+volumes/public/
+volumes/logs/
+*.log

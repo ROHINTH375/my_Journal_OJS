@@ -64,7 +64,7 @@ Set these environment variables:
 Create your backend Sync Admin account and seed the initial issue once (required so `next build` on Cloudflare Pages has a current issue to render):
 ```bash
 node seed.js
-node create_editor.js "Crossfield Admin" editorial@crossfieldjournal.org <STRONG_PASSWORD> admin
+node create_editor.js "Crossfield Admin" editor@crossfieldjournal.org <STRONG_PASSWORD> admin
 ```
 
 ---

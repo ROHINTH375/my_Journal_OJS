@@ -86,3 +86,18 @@ report incorrect writability to PHP's `is_writable()`/`mkdir()` — the install'
 fails even though a manual `docker exec ... touch` succeeds — and separately can corrupt MariaDB's
 InnoDB files on abrupt container restarts. Named volumes live in Docker's own Linux-backed storage
 and avoid both problems.
+
+## Connecting to `my_Journal_BE` and `my_Journal_FE`
+
+Once OJS is installed and your journal is created (default journal path: `lattice`):
+
+1. **Generate an API Key in OJS**:
+   - Sign in as an OJS administrator/editor → **Users & Roles** (or your user profile) → **API Key** → generate a secret and copy the token.
+   - Ensure `api_key_secret` is set to a non-empty random string in `volumes/config/pkp.config.inc.php`.
+2. **Wire `my_Journal_BE`**:
+   - Set `OJS_URL=http://localhost:8080`, `OJS_JOURNAL_PATH=<your-journal-path>`, and `OJS_API_KEY=<token>` in `my_Journal_BE/.env`.
+   - Set `OJS_SYNC_SUBMISSIONS=true` if you also want submissions made via `my_Journal_FE` (`/submit`) forwarded into OJS automatically.
+3. **Sync Issues & Articles**:
+   - In `my_Journal_FE` (`/admin`), click **Sync from OJS** (or call `POST /api/admin/ojs/sync`) to pull published issues, articles, and PDF galleys from OJS into MongoDB.
+   - Or trigger automated syncs via `POST /api/ojs/webhook` (`x-ojs-webhook-secret` header) or `OJS_SYNC_INTERVAL_MS`.
+

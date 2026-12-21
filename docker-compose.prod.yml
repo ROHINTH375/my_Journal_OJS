@@ -1,0 +1,13 @@
+# Production override for Oracle Cloud + Cloudflare Tunnel (or reverse proxy).
+# Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+services:
+  app:
+    ports:
+      # Bind to localhost only so Cloudflare Tunnel (cloudflared) or Caddy/Nginx
+      # proxies HTTPS traffic safely without exposing port 80/443 publicly.
+      - "127.0.0.1:${HTTP_PORT:-8080}:80"
+    volumes:
+      - private_files:/var/www/files
+      - public_files:/var/www/html/public
+      - ./volumes/config/pkp.config.inc.php:/var/www/html/config.inc.php
+      - ./volumes/config/php.custom.ini:/usr/local/etc/php/conf.d/custom.ini

@@ -2,7 +2,7 @@
 # Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 services:
   app:
-    ports:
+    ports: !override
       # Bind to localhost only so Cloudflare Tunnel (cloudflared) or Caddy/Nginx
       # proxies HTTPS traffic safely without exposing port 80/443 publicly.
       - "127.0.0.1:${HTTP_PORT:-8080}:80"
